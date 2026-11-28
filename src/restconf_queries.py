@@ -35,14 +35,26 @@ def restconf_queries():
     try:
         recognizer = requests.get(f"https://{master_control}:{input_output}{clue}", auth=tron, headers=dumont, verify=False, timeout=10)
         if recognizer.status_code == 200:
+
+            # Logging what it means if the status code is 200.
+
             print(f"Connected to {master_control} Successfully")
             hack="CONNECT_OK: RESTCONF"
             print(hack)
             logging.info(f"LOGGING_STRING: {hack}")
 
-            print(f"")
+            print(f"\nRESTCONF Request to {master_control}Successfull")
+            hack="RESTCONF_REQ_OK:Hostname"
+            print(hack)
+            logging.info(f"LOGGING STRING: {hack}")
+
+            
+
+    
     except Exception as e:
         print(f"Error '{e}' prevented joke JSON data from being saved.")
         hack = "LAB4_JOKE_JSON_FAILURE"
         print(hack)
         logging.info(f"LOGGING STRING: {hack}")
+
+    
