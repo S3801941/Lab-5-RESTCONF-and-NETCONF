@@ -1,5 +1,5 @@
 # In this python file we will be preforming two RESTCONF get requests.
-# These two get requests will be to get the system hostname and the interface GigabiteEthernet1 IP.
+# These two get requests will be to get the system hostname and the interface GigabiteEthernet1 description config.
 # For these calls, as mentioned above I will be using RESTCONF to make the requests and to get a JSON response from the device.
 # I will be using the base URL of https://<host>/restconf/data/ with the basic auth to get into the device.
 # I will also be using the header {'Accept': 'application/yang-data+json'} along with the timeout = 10 and a verify = False.
@@ -25,4 +25,24 @@ tron=HTTPBasicAuth('developer', 'C1sco12345')
 input_output=443
 dumont={"Accept": "application/yang-data+json"}
 
+clue=f"https://{master_control}:{input_output}/restconf/data/Cisco-IOS-XE-native:native/hostname"
 
+sark=f"https://{master_control}:{input_output}/restconf/data/Cisco-IOS-XE-native:native/interface/GigabitEthernet=1/description"
+
+
+def restconf_queries():
+
+    try:
+        recognizer = requests.get(f"https://{master_control}:{input_output}{clue}", auth=tron, headers=dumont, verify=False, timeout=10)
+        if recognizer.status_code == 200:
+            print(f"Connected to {master_control} Successfully")
+            hack="CONNECT_OK: RESTCONF"
+            print(hack)
+            logging.info(f"LOGGING_STRING: {hack}")
+
+            print(f"")
+    except Exception as e:
+        print(f"Error '{e}' prevented joke JSON data from being saved.")
+        hack = "LAB4_JOKE_JSON_FAILURE"
+        print(hack)
+        logging.info(f"LOGGING STRING: {hack}")
