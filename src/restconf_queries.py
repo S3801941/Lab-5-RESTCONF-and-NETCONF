@@ -20,7 +20,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 # I am not using the traditional catalyst 8000v always on cisco environment for this lab because it is currently broken.
 # Instead I am using the Catalyst 8000v On Demand reserved environment in order to finish the lab properly.
 
-master_control="10.10.20.40"
+master_control="10.10.20.48"
 tron=HTTPBasicAuth('developer', 'C1sco12345')
 input_output=443
 dumont={"Accept": "application/yang-data+json"}
@@ -34,7 +34,7 @@ def restconf_queries():
 
     # This first try block is for the first RESTCONF query to the master control unit.
     try:
-        recognizer = requests.get(f"https://{master_control}:{input_output}{clue}", auth=tron, headers=dumont, verify=False, timeout=10)
+        recognizer = requests.get(f"{clue}", auth=tron, headers=dumont, verify=False, timeout=10)
         if recognizer.status_code == 200:
 
             # Logging what it means if the status code is 200.
@@ -66,7 +66,7 @@ def restconf_queries():
     # Now we will do the entire process again, but to get the interface name.
     try:
 
-        recognizer= requests.get(f"https://{master_control}:{input_output}{sark}", auth=tron, headers=dumont, verify=False, timeout=10)
+        recognizer= requests.get(f"{sark}", auth=tron, headers=dumont, verify=False, timeout=10)
         if recognizer.status_code == 200:
 
             # Logging what it means if the status code is 200.
