@@ -6,9 +6,9 @@
 # The request will be made with a try/except code making it so if an HTTP error occures the code will naturally follow a predetermaned path.
 # Once I get the response from the device, I will send the JSON data to the data/resonconf folder named restconf_hostname.json and restconf_int_ip.json respectively.
 # Through out this entire process I will also be logging the success and failures that happen.
-# These logs will be CONNECT_OK: RESTCONF, RESTCONF_REQ_OK:HOSTNAME or RESTCONF_REQ_OK:INT_IP if successful.
+# These logs will be CONNECT_OK: RESTCONF, RESTCONF_REQ_OK:HOSTNAME or RESTCONF_REQ_OK:INT_DESCRIPTION if successful.
 # If the connection is non-successful we will use either CONNECT_FAIL: RESTCONF, RESTCONF_REQ_FAILURE:HOSTNAME or RESTCONF_REQ_OK:INT_IP.
-# Lastly, once I save eache response to a file we will use the log RAW_SAVED=restconf_hotsname.json or RAW_SAVED=restconf_int_ip.json.
+# Lastly, once I save eache response to a file we will use the log RAW_SAVED=restconf_hotsname.json or RAW_SAVED=restconf_int_description.json.
 # With all that layed out lets get coding.
 
 import requests
@@ -32,6 +32,7 @@ sark=f"https://{master_control}:{input_output}/restconf/data/Cisco-IOS-XE-native
 
 def restconf_queries():
 
+    # This first try block is for the first RESTCONF query to the master control unit.
     try:
         recognizer = requests.get(f"https://{master_control}:{input_output}{clue}", auth=tron, headers=dumont, verify=False, timeout=10)
         if recognizer.status_code == 200:
@@ -48,13 +49,44 @@ def restconf_queries():
             print(hack)
             logging.info(f"LOGGING STRING: {hack}")
 
-            
-
-    
+           # RESTCONF Request to master_control Successfull now we can write the JSON to a file.
+            with open(f"data/raw/restconf_hostname.json", "w") as f:
+                f.write(recognizer.text)
+                f.close()
+                hack = "RAW_SAVED=restconf_hotsname.json"
+                print(hack)
+                logging.info(f"LOGGING STRING: {hack}")
+        
     except Exception as e:
         print(f"Error '{e}' prevented joke JSON data from being saved.")
-        hack = "LAB4_JOKE_JSON_FAILURE"
+        hack = "RESTCONF_REQ_FAIL: Hostname"
         print(hack)
         logging.info(f"LOGGING STRING: {hack}")
 
-    
+    # Now we will do the entire process again, but to get the interface name.
+    try:
+
+        recognizer= requests.get(f"https://{master_control}:{input_output}{sark}", auth=tron, headers=dumont, verify=False, timeout=10)
+        if recognizer.status_code == 200:
+
+            # Logging what it means if the status code is 200.
+
+            print(f"\nRESTCONF Request to {master_control}Successfull")
+            hack="RESTCONF_REQ_OK:INT_DESCRIPTION"
+            print(hack)
+            logging.info(f"LOGGING STRING: {hack}")
+
+           # RESTCONF Request to master_control Successfull now we can write the JSON to a file.
+            with open(f"data/raw/restconf_int_description.json", "w") as f:
+                f.write(recognizer.text)
+                f.close()
+                hack = "RAW_SAVED=restconf_int_description.json"
+                print(hack)
+                logging.info(f"LOGGING STRING: {hack}")
+        
+    except Exception as e:
+        print(f"Error '{e}' prevented joke JSON data from being saved.")
+        hack = "RESTCONF_REQ_FAIL: INT_DESCRIPTION"
+        print(hack)
+        logging.info(f"LOGGING STRING: {hack}")
+        
