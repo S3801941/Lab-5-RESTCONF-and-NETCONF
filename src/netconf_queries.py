@@ -36,7 +36,7 @@ digitizer = {
     "timeout": 10
 }
 
-def get_netconf_connection(device):
+def get_netconf_connection():
 
     try:
         with manager.connect(**digitizer) as m:
