@@ -14,8 +14,15 @@ import logging
 
 
 NETCONF_FILTER_PLATFORM = """
-    <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native">
-    </native>
+      <components xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-platform-oper">
+        <component>
+          <state>
+            <description/>
+            <version/>
+            <serial-no/>
+          </state>
+        </component>
+      </components>
 """
 
 NETCONF_FILTER_INTERFACES = """
@@ -35,16 +42,18 @@ digitizer = {
 
 def get_netconf_connection():
 
+    
     try:
-        with manager.connect(**digitizer) as m:
-            if m.connected:
+        with manager.connect(**digitizer) as disk:
+            if disk.connected:
                 print("\nConnected to device")
                 hack="NETCONF_RPC_OK: CONNECTION"
                 print(hack)
                 logging.info(hack)
+
             # Here we will be calling to get the platform information and interfaces status
             try:
-                platform_response = m.get(filter=("subtree", NETCONF_FILTER_PLATFORM))
+                platform_response = disk.get(filter=("subtree", NETCONF_FILTER_PLATFORM))
                 #logging successful platform RPC
                 hack="\nNETCONF_RPC_OK: PLATFORM"
                 print(hack)
@@ -61,7 +70,7 @@ def get_netconf_connection():
                 logging.error(hack)
 
             try:
-                interfaces_response = m.get(filter=("subtree", NETCONF_FILTER_INTERFACES))
+                interfaces_response = disk.get(filter=("subtree", NETCONF_FILTER_INTERFACES))
 
                 #logging successful interfaces RPC
                 hack="\nNETCONF_RPC_OK: INTERFACES"

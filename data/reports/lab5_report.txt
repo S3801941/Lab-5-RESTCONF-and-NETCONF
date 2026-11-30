@@ -1,0 +1,17 @@
+
+RESTCONF:
+Hostname: cat8000v
+Interface GigabitEthernet1 Description: MANAGEMENT INTERFACE - DON'T TOUCH ME
+
+NETCONF:
+Platform Component:
+Description: Cisco Catalyst 8000V Edge Chassis,Version: V00, Serial No: 9Q7AJAUYWF8
+Description: Cisco Catalyst 8000V Edge Embedded Services Processor,Version: V00, Serial No: JAB1303001C
+Description: Cisco Catalyst 8000V Edge Route Processor,Version: V00, Serial No: JAB1303001C
+Name: GigabitEthernet1, Description: No Description, Operational Status: up, Admin Status: up
+Name: GigabitEthernet2, Description: No Description, Operational Status: down, Admin Status: down
+Name: GigabitEthernet3, Description: No Description, Operational Status: down, Admin Status: down
+Name: Loopback0, Description: No Description, Operational Status: up, Admin Status: up
+Name: Loopback10, Description: No Description, Operational Status: up, Admin Status: up
+Name: Loopback109, Description: No Description, Operational Status: up, Admin Status: up
+Name: VirtualPortGroup0, Description: No Description, Operational Status: up, Admin Status: up

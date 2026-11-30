@@ -1,11 +1,17 @@
 # In this module we will be generating reports from various data sources such as JSON and XML files.
 # The generate_report function will serve as the main entry point for creating these reports.
-# It will read data from the specified sources, process it, and generate a consolidated report.
+# It will read data from the specified sources, process it, and generate a consolidated report in a text file.
 #
-# The module uses the json and xml.etree.ElementTree libraries to handle JSON and XML data respectively.
-# Logging is used to provide feedback on the report generation process.
+# In this text file I will have it organized with the restconf and netconf data clearly separated and labeled.
+# The RESTCONF will be first providing the hostname and interface GigabitEthernet1 description.
+# If this is parsed correctly I will log it in the system as PARSE_JSON_OK.
 #
-# Future enhancements may include support for additional data formats and more complex report generation logic.
+# The NETCONF section will follow, providing platform details and interface statuses.
+# If this is parsed correctly I will log it in the system as PARSE_XML_OK.
+# 
+# With this parsed correctly I will create a f-string containing the consolidated report content.
+# I will then save this f-string content to a text file.
+# Once the report is saved to data/reports/ as lab5_report.txt I will log it in the system as REPORT_SAVED=LAB5_report.txt
 
 
 import json
@@ -20,47 +26,72 @@ Sam = "data/raw/netconf_interfaces.xml"
 
 def generate_report():
 
-    report_data = {}
+    # Parse RESTCONF JSON data for hostname and interface description seperately
+    perfect_system = {}
+    rinzler = {}
+    with open(clue) as f:
+        perfect_system = json.load(f)
+    with open(tron) as f:
+        rinzler = json.load(f)
 
-    # Read JSON data
-    if os.path.exists(clue):
-        with open(clue, "r") as f:
-            report_data["hostname"] = json.load(f)
-    if os.path.exists(tron):
-        with open(tron, "r") as f:
-            report_data["int_description"] = json.load(f)
+    hack="PARSE_JSON_OK"
+    print(hack)
+    logging.info(hack)
 
-    # Read XML data for netconf platform
-    
-    # In this section I want to parse out the following data from the netconf platform XML:
-    # - device model
-    # - device OS version
-    # - device serial number
+    # In this first section we will be parsing out netconf_interfaces.xml to get the interface, description, admin status and operational status.
+    iterface_ns = {'if': 'urn:ietf:params:xml:ns:yang:ietf-interfaces'}
+    Marv = []
+    root = ET.parse(Sam).getroot()
 
-    if os.path.exists(flynn):
-        tree = ET.parse(flynn)
-        root = tree.getroot()
-        report_data["device_model"] = root.findtext(".//device/model")
-        report_data["device_os_version"] = root.findtext(".//device/os_version")
-        report_data["device_serial_number"] = root.findtext(".//device/serial_number")
+    for interface in root.findall('.//if:interface', namespaces=iterface_ns):
+        Marv.append({
+            'name': interface.findtext('if:name', namespaces=iterface_ns),
+            'description': interface.findtext('if:description', default='No Description', namespaces=iterface_ns),
+            'oper-status': interface.findtext('if:oper-status', namespaces=iterface_ns),
+            'admin-status': interface.findtext('if:admin-status', namespaces=iterface_ns)
+        })
 
-    # in this section I want to parse out the following data from the netconf interfaces XML:
-    # - interface name
-    # - interface status
+    # In this section we will be parsing out netconf_platform.xml to get the platform details.
+    # The details we want are the platform name, software version, and serial number.
+    platform_ns = {'p': 'http://cisco.com/ns/yang/Cisco-IOS-XE-platform-oper'}
+    quorra = []
+    root = ET.parse(flynn).getroot()
+    for component in root.findall('.//p:component', namespaces=platform_ns):
+        quorra.append({
+            'description': component.findtext('p:state/p:description', default='No Description', namespaces=platform_ns),
+            'version': component.findtext('p:state/p:version', default='No Version', namespaces=platform_ns),
+            'serial_no': component.findtext('p:state/p:serial-no', default='No Serial No', namespaces=platform_ns)
+        })
 
-    if os.path.exists(Sam):
-        tree = ET.parse(Sam)
-        root = tree.getroot()
-        interfaces = []
-        for intf in root.findall(".//interface"):
-            interface_data = {
-                "name": intf.findtext("name"),
-                "status": intf.findtext("status")
-            }
-            interfaces.append(interface_data)
-        report_data["interfaces"] = interfaces
 
-    # Now that the report data has been collected from all sources, we can save it to data/report/ as lab5_report.txt
-    os.makedirs("data/report", exist_ok=True)
-    with open("data/report/lab5_report.txt", "w") as f:
-        json.dump(report_data, f, indent=4)
+    hack="PARSE_XML_OK"
+    print(hack)
+    logging.info(hack)
+
+    # Create the consolidated report content as a f-string
+    report_content = f"""
+RESTCONF:
+Hostname: {perfect_system['Cisco-IOS-XE-native:hostname']}
+Interface GigabitEthernet1 Description: {rinzler['Cisco-IOS-XE-native:description']}
+
+NETCONF:
+Platform Component:
+"""
+    for component in quorra:
+        report_content += (
+            f"Description: {component['description']},"
+            f"Version: {component['version']}, "
+            f"Serial No: {component['serial_no']}\n"
+        )
+    for interface in Marv:
+        report_content += f"Name: {interface['name']}, Description: {interface['description']}, Operational Status: {interface['oper-status']}, Admin Status: {interface['admin-status']}\n"
+
+    # Save the report to a text file
+    report_path = "data/reports/lab5_report.txt"
+    os.makedirs(os.path.dirname(report_path), exist_ok=True)
+    with open(report_path, 'w') as f:
+        f.write(report_content)
+
+    hack = "REPORT_SAVED=LAB5_report.txt"
+    print(hack)
+    logging.info(hack)
