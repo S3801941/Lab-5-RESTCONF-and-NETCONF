@@ -14,18 +14,15 @@ import logging
 
 
 NETCONF_FILTER_PLATFORM = """
-<filter>
-  <system xmlns="urn:ietf:params:xml:ns:yang:ietf-system">
-  </system>
-</filter>
+    <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native">
+    </native>
 """
 
 NETCONF_FILTER_INTERFACES = """
-<filter>
-  <interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
-  </interfaces>
-</filter>
+    <interfaces-state xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
+    </interfaces-state>
 """
+
 
 digitizer = {
     "host": "10.10.20.48",
@@ -41,16 +38,15 @@ def get_netconf_connection():
     try:
         with manager.connect(**digitizer) as m:
             if m.connected:
-                print("Connected to device")
+                print("\nConnected to device")
                 hack="NETCONF_RPC_OK: CONNECTION"
                 print(hack)
                 logging.info(hack)
             # Here we will be calling to get the platform information and interfaces status
             try:
-                platform_response = m.get(NETCONF_FILTER_PLATFORM)
-
+                platform_response = m.get(filter=("subtree", NETCONF_FILTER_PLATFORM))
                 #logging successful platform RPC
-                hack="NETCONF_RPC_OK: PLATFORM"
+                hack="\nNETCONF_RPC_OK: PLATFORM"
                 print(hack)
                 logging.info(hack)
                 with open("data/raw/netconf_platform.xml", "w") as f:
@@ -62,13 +58,13 @@ def get_netconf_connection():
                 print(f"Failed to get platform information: {e}")
                 hack="NETCONF_RPC_FAIL: PLATFORM"
                 print(hack)
-                logging.info(hack)
+                logging.error(hack)
 
             try:
-                interfaces_response = m.get(NETCONF_FILTER_INTERFACES)
+                interfaces_response = m.get(filter=("subtree", NETCONF_FILTER_INTERFACES))
 
                 #logging successful interfaces RPC
-                hack="NETCONF_RPC_OK: INTERFACES"
+                hack="\nNETCONF_RPC_OK: INTERFACES"
                 print(hack)
                 logging.info(hack)
                 with open("data/raw/netconf_interfaces.xml", "w") as f:
@@ -80,12 +76,12 @@ def get_netconf_connection():
                 print(f"Failed to get interfaces information: {e}")
                 hack="NETCONF_RPC_FAIL: INTERFACES"
                 print(hack)
-                logging.info(hack)
+                logging.error(hack)
             
     except ncclient.NCClientError as e:
         print(f"Failed to connect to device: {e}")
         hack="NETCONF_RPC_FAIL: CONNECTION"
         print(hack)
-        logging.info(hack)
+        logging.error(hack)
         return None
 

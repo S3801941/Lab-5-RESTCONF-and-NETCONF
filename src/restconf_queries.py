@@ -61,7 +61,7 @@ def restconf_queries():
         print(f"Error '{e}' prevented joke JSON data from being saved.")
         hack = "RESTCONF_REQ_FAIL: Hostname"
         print(hack)
-        logging.info(f"LOGGING STRING: {hack}")
+        logging.error(f"LOGGING STRING: {hack}")
 
     # Now we will do the entire process again, but to get the interface name.
     try:
@@ -88,5 +88,5 @@ def restconf_queries():
         print(f"Error '{e}' prevented joke JSON data from being saved.")
         hack = "RESTCONF_REQ_FAIL: INT_DESCRIPTION"
         print(hack)
-        logging.info(f"LOGGING STRING: {hack}")
+        logging.error(f"LOGGING STRING: {hack}")
         
