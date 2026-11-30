@@ -47,7 +47,7 @@ def get_netconf_connection():
         with manager.connect(**digitizer) as disk:
             if disk.connected:
                 print("\nConnected to device")
-                hack="NETCONF_RPC_OK: CONNECTION"
+                hack="CONNECT_OK: NETCONF"
                 print(hack)
                 logging.info(hack)
 
